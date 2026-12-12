@@ -217,6 +217,9 @@ if (Test-Path (Join-Path $Dir '.git')) {
   }
 } elseif ($Check) { Add-Result 'Репозиторий' 'нет' $Dir }
 else {
+  # Пустая папка logs могла остаться от прошлого запуска: она клонированию не мешает.
+  $stale = Join-Path $Dir 'logs'
+  if ((Test-Path $stale) -and -not (Get-ChildItem -Force $stale | Select-Object -First 1)) { Remove-Item $stale }
   if ((Test-Path $Dir) -and (Get-ChildItem -Force $Dir | Select-Object -First 1)) { throw "Папка $Dir не пустая и это не репозиторий студии" }
   New-Item -ItemType Directory -Force -Path (Split-Path -Parent $Dir) | Out-Null
   Invoke-Native { & gh repo clone $Repo $Dir 2>&1 | Out-Host }
@@ -346,12 +349,13 @@ if (Test-Path (Join-Path $Dir 'src\cli.ts')) {
 # 9. Проверка студии
 Write-Step 'Проверка'
 if ((Test-Path $studioCmd) -and -not $Check) {
+  Invoke-Native { & $studioCmd models 2>&1 | Out-Host }
   Invoke-Native { & $studioCmd doctor 2>&1 | Out-Host }
 }
 
 # Отчёт
 $logDir = Join-Path $Dir 'logs'
-if (-not (Test-Path $logDir)) { New-Item -ItemType Directory -Force -Path $logDir | Out-Null }
+if (-not $Check -and -not (Test-Path $logDir)) { New-Item -ItemType Directory -Force -Path $logDir | Out-Null }
 $logFile = Join-Path $logDir ("setup-{0:yyyy-MM-dd_HHmm}.txt" -f (Get-Date))
 $text = ($Script:Report | ForEach-Object { "{0,-28} {1,-12} {2}" -f $_.Item, $_.Status, $_.Info }) -join "`r`n"
 if (-not $Check) { Write-Utf8NoBom $logFile $text }
