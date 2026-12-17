@@ -242,8 +242,10 @@ else {
   }
   if (-not $Check -and (Test-Path (Join-Path $Dir '.git'))) {
     Invoke-Native { & rclone mkdir "$DriveRemote`:$DriveFolder/assets" 2>&1 | Out-Null }
-    Invoke-Native { & rclone copy "$DriveRemote`:$DriveFolder/assets" (Join-Path $Dir 'assets') --update 2>&1 | Out-Null }
-    Add-Result 'Ассеты с Диска' 'уже было' 'скопированы только изменённые'
+    foreach ($d in @('assets', 'characters', 'vehicles', 'locations', 'pilot', 'archive')) {
+      Invoke-Native { & rclone copy "$DriveRemote`:$DriveFolder/$d" (Join-Path $Dir $d) --update --transfers 8 2>&1 | Out-Null }
+    }
+    Add-Result 'Ассеты и библиотеки с Диска' 'уже было' 'скопированы только изменённые'
   }
 }
 
@@ -328,6 +330,7 @@ if (Test-Path (Join-Path $Dir 'src\cli.ts')) {
 
   $desk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'CloudeSet'
   $buttons = [ordered]@{
+    'Хохма.cmd'           = "@echo off`r`nchcp 65001 >nul`r`ntitle Хохма`r`npowershell -NoProfile -Command `"`$b = Read-Host 'Тема ролика'; if (`$b) { & '$studioCmd' `$b --open }`"`r`npause`r`n"
     'Сделать рилс.cmd'    = "@echo off`r`nchcp 65001 >nul`r`nset /p BRIEF=Что снять? `r`ncall `"$studioCmd`" `"%BRIEF%`"`r`npause`r`n"
     'Студия статус.cmd'   = "@echo off`r`nchcp 65001 >nul`r`ncall `"$studioCmd`" queue`r`ncall `"$studioCmd`" costs`r`npause`r`n"
     'Бэкап студии.cmd'    = "@echo off`r`nchcp 65001 >nul`r`ncall `"$studioCmd`" sync`r`ncall `"$studioCmd`" backup`r`npause`r`n"
