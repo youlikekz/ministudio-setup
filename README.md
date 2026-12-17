@@ -4,11 +4,11 @@
 приватного репозитория и с Google Диска только после входа в GitHub и Google.
 
 ```powershell
-irm https://raw.githubusercontent.com/youlikekz/ministudio-setup/v0.2.0/setup.ps1 | iex
+irm https://raw.githubusercontent.com/youlikekz/ministudio-setup/main/setup.ps1 | iex
 ```
 
 Проверка без изменений:
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/youlikekz/ministudio-setup/v0.2.0/setup.ps1))) -Check
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/youlikekz/ministudio-setup/main/setup.ps1))) -Check
 ```
